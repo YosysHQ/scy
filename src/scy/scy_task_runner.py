@@ -191,7 +191,7 @@ def run_tree():
                 cell = cell_m.group("cell")
                 for m in re.finditer(property_regex, cell_m.group("body")):
                     d = m.groupdict()
-                    if d["pty"] == "hdlname":
+                    if d["pty"] == "hdlname" and d["name"] is not None:
                         enable_cells[d["name"]]["enable"] = cell
                     elif d["pty"] == "scy_line":
                         line = int(d["val"], base=2)

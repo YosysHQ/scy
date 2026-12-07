@@ -157,6 +157,21 @@ def test_tree_makes_sby(scytr_upcnt: TaskRunner):
             sby_files.remove(f"{task.dir}.sby")
     assert not sby_files
 
+def test_enable_wire_with_hdlname(scytr_upcnt_with_common: TaskRunner):
+    runner = scytr_upcnt_with_common
+    runner.scycfg.args.setupmode = True
+    runner.sbycfg.script.extend([
+        r"connect -port cp_7 \EN reset",
+        'setattr -set hdlname "original_reset" w:reset',
+    ])
+    cover = runner.scycfg.root.children[0]
+    cover.body = "enable cp_7"
+
+    runner.run_tree_loop()
+
+    task_sby = pathlib.Path(runner.scycfg.args.workdir) / f"{cover.dir}.sby"
+    assert r"connect -port cp_7 \EN reset" in task_sby.read_text().splitlines()
+
 @pytest.mark.usefixtures("run_tree")
 @pytest.mark.parametrize("scycfg", [
     ({"args": {"setupmode": True}}),
